@@ -234,12 +234,12 @@ abstract public class LiteralNode extends Node {
         }
         // Else, if there is a language...
         else if (this.strLanguage != null) {
-            literal = new LiteralImpl( NodeFactory.createLiteralDT(strResult, this.strLanguage), null );
+            literal = new LiteralImpl( NodeFactory.createLiteralLang(strResult, this.strLanguage), null );
         }
         // Otherwise...
         else {
             // ...don't decorate the value...
-            literal = new LiteralImpl( NodeFactory.createLiteralDT(strResult), null );
+            literal = new LiteralImpl( NodeFactory.createLiteralString(strResult), null );
         }
 
         // If there is a valid literal...
