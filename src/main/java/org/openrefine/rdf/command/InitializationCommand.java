@@ -58,7 +58,7 @@ import org.openrefine.rdf.model.operation.SaveRDFTransformOperation;
 import org.apache.jena.Jena;
 import org.apache.jena.riot.RDFFormat;
 import org.apache.jena.sys.JenaSystem;
-
+import org.apache.jena.vocabulary.RDF;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -76,6 +76,7 @@ public class InitializationCommand extends Command {
         String strRDFTransformSuccess = "...RDF Transform successfully initialized.";
         String strRDFTransformFailed = "...RDF Transform Extension failed to initialize!";
 
+        InitializationCommand.logger.info("RDF Transform Extension Version: " + RDFTransform.VERSION);
 
         //
         // Get and test Java VM for an RDF Transform compliant version...
@@ -138,7 +139,7 @@ public class InitializationCommand extends Command {
     }
 
     private void initialize() {
-        InitializationCommand.logger.info("Initializing RDF Transform Extension " + RDFTransform.VERSION + "...");
+        InitializationCommand.logger.info("Initializing RDF Transform Extension...");
         InitializationCommand.logger.info("  Ext Mount Point: " + this.theModule.getMountPoint() );
 
         InitializationCommand.logger.info("  Client Side...");
