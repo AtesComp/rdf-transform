@@ -23,9 +23,9 @@ package org.openrefine.rdf.command;
 import java.io.File;
 import java.io.IOException;
 import java.lang.Runtime.Version;
+import java.lang.module.ModuleDescriptor;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
@@ -58,7 +58,6 @@ import org.openrefine.rdf.model.operation.SaveRDFTransformOperation;
 import org.apache.jena.Jena;
 import org.apache.jena.riot.RDFFormat;
 import org.apache.jena.sys.JenaSystem;
-import org.apache.jena.vocabulary.RDF;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -79,42 +78,44 @@ public class InitializationCommand extends Command {
         InitializationCommand.logger.info("RDF Transform Extension Version: " + RDFTransform.VERSION);
 
         //
-        // Get and test Java VM for an RDF Transform compliant version...
+        // Test Java VM for an RDF Transform compliant version...
         //
-        Version version = Runtime.version();
-        int iJVMFeatureVersion = version.feature();
-        String strJVMVersion = version.version().stream().map(String::valueOf).collect( Collectors.joining(".") );
+        Version versionJavaWarn = Version.parse("11");
+        Version versionJavaMin = Version.parse("21");
+        Version versionJava = Runtime.version();
+        InitializationCommand.logger.info( "Current Java VM Version: " + versionJava.toString() );
 
-        InitializationCommand.logger.info("Current Java VM Version: " + strJVMVersion);
-        if (iJVMFeatureVersion < 21) {
+        if ( versionJava.compareTo(versionJavaMin) < 0 ) {
             String strJVMVersionMsgBody =
-                    "       Install a Java JDK from version 21 to 26.  Use it for OpenRefine by\n" +
+                    "       Install a Java JDK from version " + versionJavaMin + " or higher.  Use it for OpenRefine by\n" +
                     "       setting your JAVA_HOME environment variable to point to its Java\n" +
                     "       directory OR set it as your system's default Java language.";
-            if (iJVMFeatureVersion < 11) {
+            if ( versionJava.compareTo(versionJavaWarn) < 0 ) {
                 String strJVMVersionMsg =
-                    "ERROR: Java VM Version must be at least 11.0 to load and run RDF Transform!\n" +
+                    "ERROR: Java VM Version must be at least " + versionJavaWarn +" to load and run RDF Transform!\n" +
                     strJVMVersionMsgBody + "\n" +
                     strRDFTransformFailed;
                 InitializationCommand.logger.error(strJVMVersionMsg);
                 return; // ...stop initialization
             }
             String strJVMVersionMsg =
-                "WARNING: Java VM Version should be at least 21.0 to load and run RDF Transform!\n" +
+                "WARNING: Java VM Version should be at least " + versionJavaMin + " to load and run RDF Transform!\n" +
                 strJVMVersionMsgBody;
             InitializationCommand.logger.warn(strJVMVersionMsg);
             // ...continue initialization...
         }
 
+        //
+        // Test Apache Jena for an RDF Transform compliant version...
+        //
         InitializationCommand.logger.info("Current Apache Jena Version: " + Jena.VERSION);
-        Version versionJena = Version.parse(Jena.VERSION);
-        int iJenaMajor = versionJena.feature();
-        //int iJenaMinor = versionJena.interim();
-        //int iJenaPatch = versionJena.update();
-        if (iJenaMajor < 6) {
+
+        ModuleDescriptor.Version versionJenaMin = ModuleDescriptor.Version.parse("6.0.0");
+        ModuleDescriptor.Version versionJena = ModuleDescriptor.Version.parse(Jena.VERSION);
+        if ( versionJena.compareTo(versionJenaMin) < 0 ) {
             String strJenaVersionMsg =
                 "ERROR: Apache Jena Version must be at least 6.0 to load and run RDF Transform!\n" +
-                "       Upgrade OpenRefine to version 3.10.2 or later.\n" +
+                    "       Upgrade OpenRefine to version 3.10.2 or later.\n" +
                 strRDFTransformFailed;
             InitializationCommand.logger.error(strJenaVersionMsg);
             return; // ...stop initialization
